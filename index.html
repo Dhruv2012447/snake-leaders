@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Square Root Ladder — Learn Maths While You Play!</title>
+<style>
+/* ---------------- BODY & BACKGROUND ---------------- */
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #c9f0ff, #e6f7ff, #ffffff);
+  background-size: 300% 300%;
+  animation: bgMove 15s ease infinite;
+  color: #1a1a1a;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+}
+@keyframes bgMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.container {
+  display: flex;
+  gap: 40px;
+  max-width: 1200px;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: center;
+}
+.board-wrap { display: flex; flex-direction: column; gap: 15px; }
+.board-wrap h1 {
+  margin: 0 0 10px 0;
+  font-size: 34px;
+  color: #0d6efd;
+  text-shadow: 0 4px 12px rgba(13, 110, 253, 0.4);
+  text-align: center;
+}
+#board {
+  display: grid;
+  grid-template-columns: repeat(5, 120px);
+  grid-template-rows: repeat(4, 120px);
+  border: 5px solid #0d6efd;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(13, 110, 253, 0.25);
+  background: #ffffff;
+  overflow: hidden;
+  width: max-content;
+}
+.cell {
+  border: 1px solid rgba(13,110,253,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 600;
+  position: relative;
+  background: linear-gradient(145deg, #e6f7ff, #ffffff);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.cell:nth-child(even) {
+  background: linear-gradient(145deg, #f0fbff, #e0f5ff);
+}
+.cell:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(0, 150, 255, 0.4);
+}
+.token {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #fff;
+  transition: transform 0.2s;
+}
+.p1 { background: radial-gradient(circle, #ff6b6b, #ff3d3d); box-shadow: 0 0 12px #ff6b6b; }
+.p2 { background: radial-gradient(circle, #1dd1a1, #10ac84); box-shadow: 0 0 12px #1dd1a1; }
+.token:hover { transform: scale(1.1); box-shadow: 0 0 15px #00000030; }
+aside.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: rgba(255,255,255,0.95);
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+  min-width: 320px;
+  max-height: 90vh;
+  overflow-y: auto;
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 20px;
+  align-self: flex-start;
+}
+aside.panel h1, aside.panel h2, aside.panel h3 { margin: 0; color: #0d6efd; }
+.dice {
+  font-size: 36px;
+  text-align: center;
+  margin-bottom: 15px;
+  font-weight: bold;
+  color: #0d6efd;
+  background: #f0fbff;
+  border-radius: 12px;
+  padding: 10px 0;
+  box-shadow: inset 0 0 8px rgba(0,150,255,0.15);
+}
+button {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #0d6efd, #00aaff);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 15px rgba(0,170,255,0.45);
+}
+button:hover {
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 8px 20px rgba(0,170,255,0.6);
+}
+button.secondary {
+  background: #f0fbff;
+  color: #0d6efd;
+  border: 2px solid #0d6efd;
+}
+#log {
+  font-weight: 500;
+  font-size: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #e0f5ff;
+  box-shadow: inset 0 0 8px rgba(0,150,255,0.12);
+  max-height: 200px;
+  overflow-y: auto;
+}
+#cardPreview {
+  background: #f0fbff;
+  padding: 12px;
+  border-radius: 12px;
+  min-height: 40px;
+  box-shadow: inset 0 0 8px rgba(0,150,255,0.12);
+  font-weight: 500;
+}
+#modalBg {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(13, 110, 253, 0.15);
+  z-index: 999;
+}
+#modalBg .modal {
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(13,110,253,0.25);
+  min-width: 360px;
+  animation: popIn 0.3s ease;
+}
+@keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+#modalBg .modal h3 { color: #0d6efd; margin-bottom: 12px; }
+#modalBg input[type=text] {
+  width: 100%; padding: 12px; border-radius: 10px; border: 2px solid #0d6efd; font-size: 16px; margin-top: 10px; transition: all 0.2s ease;
+}
+#modalBg input[type=text]:focus { outline:none; border-color:#00aaff; box-shadow:0 0 12px rgba(0,170,255,0.3); }
+
+
+#winModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  flex-direction: column;
+}
+.winBox {
+  background: white;
+  padding: 40px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  animation: popIn 0.4s ease;
+}
+.winBox h1 {
+  font-size: 40px;
+  color: #0d6efd;
+  margin-bottom: 10px;
+}
+.winBox p {
+  font-size: 20px;
+  color: #333;
+}
+#confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- BOARD -->
+  <div class="board-wrap">
+    <h1>Square Root Ladder</h1>
+    <div id="board" class="board" aria-label="game board"></div>
+  </div>
+  <!-- PANEL -->
+  <aside class="panel">
+    <h1>Controls</h1>
+    <div class="meta">Turn-based. Dice → move → answer questions.</div>
+    <div class="controls">
+      <div id="dice" class="dice">—</div>
+      <div style="flex:1">
+        <div style="display:flex;gap:8px;margin-bottom:8px">
+          <button id="rollBtn">Roll Dice</button>
+          <button id="newGameBtn" class="secondary">New Game</button>
+        </div>
+        <div>Current: <strong id="turnLabel">Player 1</strong></div>
+        <div>Positions: P1 <span id="p1pos">0</span> • P2 <span id="p2pos">0</span></div>
+      </div>
+    </div>
+    <div id="log"></div>
+    <h3>Question Deck</h3>
+    <div id="cardPreview">Click Roll to start.</div>
+  </aside>
+</div>
+<!-- MODAL -->
+<div id="modalBg">
+  <div class="modal">
+    <h3 id="qTitle">Question</h3>
+    <p id="qText"></p>
+    <input id="answerInput" type="text" placeholder="Type your answer" />
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+      <button id="submitAns">Submit</button>
+      <button id="skipAns" class="secondary">Skip</button>
+    </div>
+  </div>
+</div><!-- WIN MODAL -->
+<div id="winModal">
+  <div class="winBox">
+    <h1 id="winnerName"></h1>
+    <p>Congratulations 🎉</p>
+    <button onclick="initGame()">Play Again</button>
+  </div>
+  <canvas id="confetti"></canvas>
+</div>
+
+<script>
+const boardEl=document.getElementById('board');
+const logEl=document.getElementById('log');
+const diceEl=document.getElementById('dice');
+const rollBtn=document.getElementById('rollBtn');
+const newGameBtn=document.getElementById('newGameBtn');
+const turnLabel=document.getElementById('turnLabel');
+const p1posEl=document.getElementById('p1pos');
+const p2posEl=document.getElementById('p2pos');
+const cardPreview=document.getElementById('cardPreview');
+const modalBg=document.getElementById('modalBg');
+const qTitle=document.getElementById('qTitle');
+const qText=document.getElementById('qText');
+const answerInput=document.getElementById('answerInput');
+const submitAns=document.getElementById('submitAns');
+const skipAns=document.getElementById('skipAns');
+
+const players=[{pos:1,id:'p1'},{pos:1,id:'p2'}];
+let turn=0,lastRoll=0,awaitingAnswer=null;
+
+const ladders={4:4,9:9};
+const snakes={16:16,9:9};
+const skips=[1,1,1];
+
+// question deck (perfect squares up to 400)
+const questionDeck=[
+  {q:'Find √4',a:'2'},{q:'Find √9',a:'3'},{q:'Find √16',a:'4'},{q:'Find √25',a:'5'},
+  {q:'Find √36',a:'6'},{q:'Find √49',a:'7'},{q:'Find √64',a:'8'},{q:'Find √81',a:'9'},
+  {q:'Find √100',a:'10'},{q:'Find √121',a:'11'},{q:'Find √144',a:'12'},{q:'Find √169',a:'13'},
+  {q:'Find √196',a:'14'},{q:'Find √225',a:'15'},{q:'Find √256',a:'16'},{q:'Find √289',a:'17'},
+  {q:'Find √324',a:'18'},{q:'Find √361',a:'19'},{q:'Find √400',a:'20'}
+];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
+let deck=shuffle([...questionDeck]);
+
+const cells=[];
+for(let row=3;row>=0;row--){
+  const isEvenRow=(3-row)%2===0;
+  const start=row*5+1,end=row*5+5,numbers=[];
+  if(isEvenRow){for(let n=end;n>=start;n--)numbers.push(n);}
+  else{for(let n=start;n<=end;n++)numbers.push(n);}
+  numbers.forEach(num=>{
+    const div=document.createElement('div');
+    div.className='cell';div.dataset.num=num;
+    div.innerHTML=`<span>${num}</span>`;
+    const tokensWrap=document.createElement('div');tokensWrap.className='tokens';div.appendChild(tokensWrap);
+    boardEl.appendChild(div);cells[num]=div;
+  });
+}
+function renderTokens(){
+  for(let i=1;i<=20;i++){cells[i].querySelector('.tokens').innerHTML='';}
+  players.forEach((pl,idx)=>{
+    const wrap=cells[pl.pos].querySelector('.tokens');
+    const token=document.createElement('div');token.className='token '+(idx===0?'p1':'p2');
+    wrap.appendChild(token);
+  });
+  p1posEl.textContent=players[0].pos;p2posEl.textContent=players[1].pos;
+}
+function log(msg){const p=document.createElement('div');p.innerHTML=msg;logEl.prepend(p);}
+function rollDice(){lastRoll=Math.floor(Math.random()*6)+1;diceEl.textContent=lastRoll;log(currentName()+' rolled '+lastRoll);return lastRoll;}
+function currentPlayer(){return players[turn];}
+function currentName(){return turn===0?'Player 1':'Player 2';}
+
+rollBtn.onclick=()=>{if(awaitingAnswer){log('Answer the pending question.');return;}movePlayer(rollDice());};
+newGameBtn.onclick=()=>initGame();
+
+function movePlayer(steps){
+  const pl=currentPlayer(),prevPos=pl.pos;
+  let target=pl.pos+steps;
+  if(target>20)target=20; // stop at 20
+  pl.pos=target;renderTokens();
+  if(pl.pos===20){askQuestion('Final! What is √400?','20',(ok)=>{if(ok)endGame();else{pl.pos=prevPos;renderTokens();nextTurn();}});return;}
+  if(ladders[pl.pos]){const dest=ladders[pl.pos];askQuestion('Ladder! √'+dest,Math.sqrt(dest).toString(),(ok)=>{if(ok){pl.pos=dest;}else pl.pos=prevPos;renderTokens();nextTurn();});return;}
+  if(snakes[pl.pos]){const dest=snakes[pl.pos];askQuestion('Snake! √'+dest,Math.sqrt(dest).toString(),(ok)=>{if(ok){pl.pos=dest;}else pl.pos=prevPos;renderTokens();nextTurn();});return;}
+  if(skips.includes(pl.pos)){
+    const dest=Math.max(1,prevPos-2);
+    log(currentName()+' landed on Skip! Goes back to '+dest);
+    pl.pos=dest;renderTokens();
+  }
+  drawCard(prevPos);
+}
+function askQuestion(text,answer,cb){
+  awaitingAnswer={answer:answer.trim().toLowerCase(),cb};
+  qTitle.textContent='Question for '+currentName();
+  qText.textContent=text;answerInput.value='';modalBg.style.display='flex';answerInput.focus();cardPreview.textContent=text;
+}
+submitAns.onclick=()=>{if(!awaitingAnswer)return;const user=answerInput.value.trim().toLowerCase();const ok=user===awaitingAnswer.answer;modalBg.style.display='none';const cb=awaitingAnswer.cb;awaitingAnswer=null;log(currentName()+' answered '+user+' — '+(ok?'Correct':'Wrong'));cb(ok);};
+skipAns.onclick=()=>{if(!awaitingAnswer)return;modalBg.style.display='none';const cb=awaitingAnswer.cb;awaitingAnswer=null;cb(false);};
+answerInput.addEventListener('keydown',e=>{if(e.key==='Enter')submitAns.click();});
+function drawCard(prevPos){
+  if(deck.length===0)deck=shuffle([...questionDeck]);const card=deck.pop();
+  askQuestion(card.q,card.a,(ok)=>{if(!ok){currentPlayer().pos=prevPos;renderTokens();}nextTurn();});
+}
+function nextTurn(){turn=(turn+1)%2;turnLabel.textContent=currentName();}
+function endGame(){
+  const winner = currentName();
+  log(winner+' wins! 🎉');
+  document.getElementById("winnerName").textContent = winner + " Wins!";
+  document.getElementById("winModal").style.display = "flex";
+  startConfetti();
+}
+// CONFETTI ANIMATION
+function startConfetti(){
+  const canvas=document.getElementById("confetti");
+  const ctx=canvas.getContext("2d");
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  const pieces=[];
+  for(let i=0;i<150;i++){
+    pieces.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height,
+      w:10+Math.random()*10,
+      h:10+Math.random()*20,
+      color:`hsl(${Math.random()*360},100%,50%)`,
+      speed:2+Math.random()*3,
+      tilt:Math.random()*10
+    });
+  }
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(const p of pieces){
+      ctx.fillStyle=p.color;
+      ctx.fillRect(p.x,p.y,p.w,p.h);
+      p.y+=p.speed;
+      if(p.y>canvas.height) p.y=-20;
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function initGame(){players[0].pos=1;players[1].pos=1;turn=0;deck=shuffle([...questionDeck]);logEl.innerHTML='';diceEl.textContent='—';renderTokens();turnLabel.textContent=currentName();log('New game started.');}
+initGame();
+</script>
+</body>
+</html>
